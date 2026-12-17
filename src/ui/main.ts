@@ -66,7 +66,7 @@ const render = (current: readonly Equipment[]): void => {
     const span = document.createElement("span");
     const statusText =
       item.status === "available" ? "ว่าง" : `${item.borrowedBy}ยืม`;
-    span.textContent = `${item.name} · ${statusText}`;
+    span.textContent = `${item.id}. ${item.name} · ${statusText}`;
 
     const actionBtn = document.createElement("button");
     actionBtn.textContent = item.status === "available" ? "ยืม" : "คืน";
