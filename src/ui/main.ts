@@ -22,6 +22,13 @@ if (!(summary instanceof HTMLParagraphElement)) throw new Error("ไม่พบ
 if (!(message instanceof HTMLParagraphElement)) throw new Error("ไม่พบ <p id=\"message\">");
 // CP6: หา #add-form (HTMLFormElement) และ #new-name (HTMLInputElement) แบบเดียวกัน
 
+const form = document.querySelector("#add-form");
+const input = document.querySelector("#new-name");
+if (!(form instanceof HTMLFormElement))
+  throw new Error('ไม่พบ <form id="add-form">');
+if (!(input instanceof HTMLInputElement))
+  throw new Error('ไม่พบ <input id="new-name">');
+
 // ---------- state ----------
 // ข้อมูลอยู่ที่ตัวแปรนี้ที่เดียว หน้าจอวาดจากตัวแปรนี้
 let items: Equipment[] = loadItems();
@@ -106,7 +113,6 @@ form.addEventListener("submit", (event) => {
   }
 });
 
-// 2. ปุ่มในรายการ (Event Delegation)
 list.addEventListener("click", (event) => {
   const button = event.target;
   if (!(button instanceof HTMLButtonElement)) return;
