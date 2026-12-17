@@ -22,6 +22,13 @@ if (!(summary instanceof HTMLParagraphElement)) throw new Error("ไม่พบ
 if (!(message instanceof HTMLParagraphElement)) throw new Error("ไม่พบ <p id=\"message\">");
 // CP6: หา #add-form (HTMLFormElement) และ #new-name (HTMLInputElement) แบบเดียวกัน
 
+const form = document.querySelector("#add-form");
+const input = document.querySelector("#new-name");
+if (!(form instanceof HTMLFormElement))
+  throw new Error('ไม่พบ <form id="add-form">');
+if (!(input instanceof HTMLInputElement))
+  throw new Error('ไม่พบ <input id="new-name">');
+
 // ---------- state ----------
 // ข้อมูลอยู่ที่ตัวแปรนี้ที่เดียว หน้าจอวาดจากตัวแปรนี้
 let items: Equipment[] = loadItems();
@@ -92,6 +99,45 @@ const render = (current: readonly Equipment[]): void => {
 // ทุก event ห่อด้วย try/catch แล้วแสดงข้อความ error บนหน้าจอ
 //   catch (err) { showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด") }
 // ทำสำเร็จให้ showMessage("") เพื่อซ่อนข้อความเก่า
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  try {
+    items = addItem(items, input.value);
+    saveItems(items);
+    render(items);
+    input.value = "";
+    showMessage("");
+  } catch (err) {
+    showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+  }
+});
+
+list.addEventListener("click", (event) => {
+  const button = event.target;
+  if (!(button instanceof HTMLButtonElement)) return;
+
+  const id = Number(button.dataset.id);
+  const action = button.dataset.action;
+
+  try {
+    if (action === "borrow") {
+      items = borrowItem(items, id, USER_ID);
+    } else if (action === "return") {
+      items = returnItem(items, id);
+    } else if (action === "remove") {
+      items = removeItem(items, id);
+    } else {
+      return;
+    }
+
+    saveItems(items);
+    render(items);
+    showMessage("");
+  } catch (err) {
+    showMessage(err instanceof Error ? err.message : "เกิดข้อผิดพลาด");
+  }
+});
 
 render(items);
 showMessage(`ยืมในชื่อ ${USER_ID}`, "info");
