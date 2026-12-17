@@ -2,7 +2,8 @@
 // main.ts ไม่มีกฎของระบบเอง ทุกปุ่มเรียกฟังก์ชันใน borrowRules.ts
 // ลำดับทุกครั้ง: event → กฎ → saveItems → render
 import type { Equipment } from "../types";
-import { loadItems } from "../data/store";
+import { loadItems, saveItems } from "../data/store";
+import { listAvailable, borrowItem, returnItem, addItem, removeItem } from "../domain/borrowRules";
 // CP5–CP6: import ฟังก์ชันที่ต้องใช้เพิ่ม เช่น
 // import { listAvailable, borrowItem } from "../domain/borrowRules";
 // import { saveItems } from "../data/store";
@@ -39,7 +40,8 @@ const showMessage = (text: string, kind: "error" | "info" = "error"): void => {
 
 // ---------- CP5 render ----------
 const render = (current: readonly Equipment[]): void => {
-  summary.textContent = `มีอุปกรณ์ ${current.length} รายการ`;
+  const availableCount = listAvailable(current).length;
+  summary.textContent = `มีอุปกรณ์ ${current.length} รายการ · ว่าง ${availableCount}`;
 
   // CP5: วาดรายการอุปกรณ์ใน list (ต่อยอดจาก Lab 1 CP5 ที่ใช้ for...of + createElement("li"))
   // 1. list.replaceChildren() ล้างของเก่าก่อน
@@ -50,6 +52,29 @@ const render = (current: readonly Equipment[]): void => {
   //    - ทุกปุ่มใส่ dataset.id = String(item.id)
   // 3. ใช้ textContent เท่านั้น ห้ามใช้ innerHTML กับชื่ออุปกรณ์ (XSS)
   // 4. summary บอกจำนวนที่ว่างด้วย เช่น "มีอุปกรณ์ 4 รายการ · ว่าง 2" (ใช้ listAvailable)
+  list.replaceChildren();
+  for (const item of current) {
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    const statusText =
+      item.status === "available" ? "ว่าง" : `${item.borrowedBy}ยืม`;
+    span.textContent = `${item.name} · ${statusText}`;
+
+    const actionBtn = document.createElement("button");
+    actionBtn.textContent = item.status === "available" ? "ยืม" : "คืน";
+    actionBtn.dataset.action =
+      item.status === "available" ? "borrow" : "return";
+    actionBtn.dataset.id = String(item.id);
+
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "ลบ";
+    removeBtn.dataset.action = "remove";
+    removeBtn.dataset.id = String(item.id);
+
+    li.append(span, actionBtn, removeBtn);
+    list.append(li);
+  }
 };
 
 // ---------- CP6 event ----------
