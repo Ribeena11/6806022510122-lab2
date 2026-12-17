@@ -50,6 +50,16 @@ const render = (current: readonly Equipment[]): void => {
   //    - ทุกปุ่มใส่ dataset.id = String(item.id)
   // 3. ใช้ textContent เท่านั้น ห้ามใช้ innerHTML กับชื่ออุปกรณ์ (XSS)
   // 4. summary บอกจำนวนที่ว่างด้วย เช่น "มีอุปกรณ์ 4 รายการ · ว่าง 2" (ใช้ listAvailable)
+  
+  list.replaceChildren(
+    ...current.map((item) => {
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.textContent = `${item.name} · ${item.status === "available" ? "ว่าง" : item.borrowedBy}`;
+      li.append(span);
+      return li;
+    })
+  );
 };
 
 // ---------- CP6 event ----------
