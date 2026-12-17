@@ -113,6 +113,10 @@ form.addEventListener("submit", (event) => {
   }
 });
 
+<<<<<<< Updated upstream
+=======
+// 2. ปุ่มในรายการ (Event Delegation)
+>>>>>>> Stashed changes
 list.addEventListener("click", (event) => {
   const button = event.target;
   if (!(button instanceof HTMLButtonElement)) return;
